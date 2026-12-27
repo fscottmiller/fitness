@@ -32,6 +32,18 @@ uv run uvicorn app.main:app --reload
 
 The OpenAPI schema and interactive API documentation routes are disabled.
 
+## Database backups
+
+```bash
+uv run python scripts/backup_db.py prengine.db /path/to/backups/prengine-backup.db
+```
+
+Use your configured `DATABASE_PATH` as the source if it differs from
+`prengine.db`. The script can back up a running database and only publishes
+the backup after a separate restored copy passes SQLite's integrity check.
+The destination directory must exist on a filesystem that supports hard
+links, and the destination file must not already exist.
+
 ## Tests
 
 ```bash
