@@ -1,6 +1,7 @@
 """Create a SQLite backup and verify a restored copy before publishing it."""
 
 import argparse
+import os
 import shutil
 import sqlite3
 from contextlib import closing
@@ -31,6 +32,10 @@ def backup_and_verify(source: Path, destination: Path) -> None:
                     f"restored copy failed integrity_check: {result}"
                 )
 
+        for suffix in ("-journal", "-wal", "-shm"):
+            sidecar = f"{destination}{suffix}"
+            if os.path.lexists(sidecar):
+                raise FileExistsError(f"SQLite sidecar already exists: {sidecar}")
         destination.hardlink_to(backup)
 
 

@@ -6,6 +6,8 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
+import pytest
+
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "backup_db.py"
 
 
@@ -93,3 +95,19 @@ def test_does_not_overwrite_existing_destination(tmp_path: Path) -> None:
     assert result.returncode == 1
     assert "File exists" in result.stderr
     assert destination.read_bytes() == b"existing backup"
+
+
+@pytest.mark.parametrize("suffix", ["-journal", "-wal", "-shm"])
+def test_does_not_publish_next_to_existing_sidecar(tmp_path: Path, suffix: str) -> None:
+    source = tmp_path / "source.db"
+    source.touch()
+    destination = tmp_path / "backup.db"
+    sidecar = tmp_path / f"backup.db{suffix}"
+    sidecar.write_bytes(b"leftover sidecar")
+
+    result = run_backup(source, destination)
+
+    assert result.returncode == 1
+    assert f"SQLite sidecar already exists: {sidecar}" in result.stderr
+    assert not destination.exists()
+    assert sidecar.read_bytes() == b"leftover sidecar"
