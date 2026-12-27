@@ -67,12 +67,12 @@ def test_mcp_401_with_non_ascii_token(client: TestClient) -> None:
     assert response.status_code == 401
 
 
-def test_mcp_401_with_non_bearer_scheme(client: TestClient) -> None:
+def test_mcp_401_with_non_bearer_scheme(client: TestClient, token: str) -> None:
     """Credentials under another scheme are not mistaken for the token."""
     response = client.post(
         "/mcp/",
         json=INITIALIZE,
-        headers={**MCP_HEADERS, "Authorization": "Basic test-token"},
+        headers={**MCP_HEADERS, "Authorization": f"Basic {token}"},
     )
 
     assert response.status_code == 401

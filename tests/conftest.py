@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 
 # Set before app modules are imported: `app.main` builds the app at import time,
 # and that read of Settings is the boot check under test elsewhere in this suite.
-TEST_TOKEN = "test-token"
+TEST_TOKEN = "test-token-" + "x" * 32
 os.environ["PRENGINE_TOKEN"] = TEST_TOKEN
 
 from app.config import get_settings

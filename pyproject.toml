@@ -5,20 +5,20 @@ description = "PR Engine - a single-athlete training API"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "fastapi>=0.116,<0.117",
+    "fastapi>=0.168,<0.169",
     "uvicorn>=0.35,<0.36",
     "sqlalchemy>=2.0,<3",
     "alembic>=1.16,<2",
     "pydantic>=2.11,<3",
     "pydantic-settings>=2.10,<3",
-    "fastmcp>=2,<3",
+    "fastmcp>=3.4,<4",
     "python-ulid>=3.0,<4",
     "httpx>=0.28,<0.29",
 ]
 
 [dependency-groups]
 dev = [
-    "pytest>=8.4,<9",
+    "pytest>=9.2,<10",
     "mypy>=1.18,<2",
     "ruff>=0.15,<1",
 ]

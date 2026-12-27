@@ -12,6 +12,8 @@ from pathlib import Path
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+MIN_TOKEN_LENGTH = 32
+
 
 class Settings(BaseSettings):
     """Environment-backed configuration, read once at startup."""
@@ -34,8 +36,12 @@ class Settings(BaseSettings):
     @field_validator("prengine_token")
     @classmethod
     def validate_prengine_token(cls, token: str) -> str:
-        if token.strip() in ("", "change-me"):
-            raise ValueError("PRENGINE_TOKEN must be set to a non-placeholder token")
+        if len(token.strip()) < MIN_TOKEN_LENGTH:
+            raise ValueError(
+                f"PRENGINE_TOKEN must be at least {MIN_TOKEN_LENGTH} characters; "
+                "generate one with: "
+                "python -c 'import secrets; print(secrets.token_urlsafe(32))'"
+            )
         return token
 
 

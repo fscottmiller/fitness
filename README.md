@@ -15,8 +15,9 @@ uv sync
 cp .env.example .env   # then set PRENGINE_TOKEN
 ```
 
-`PRENGINE_TOKEN` must be set to a non-blank value other than the example
-placeholder `change-me`; otherwise the app refuses to start.
+`PRENGINE_TOKEN` must be at least 32 characters (ignoring surrounding
+whitespace); otherwise the app refuses to start. Generate one with
+`python -c 'import secrets; print(secrets.token_urlsafe(32))'`.
 
 ## Run
 
@@ -26,7 +27,7 @@ uv run uvicorn app.main:app --reload
 
 - `GET /health` — open, returns `{"status":"ok"}`
 - `GET /api/*` — requires `Authorization: Bearer $PRENGINE_TOKEN`
-- `/mcp` — MCP server (FastMCP 2.x, streamable HTTP), same bearer token. No
+- `/mcp` — MCP server (FastMCP 3.x, streamable HTTP), same bearer token. No
   tools are registered yet
 
 The OpenAPI schema and interactive API documentation routes are disabled.
