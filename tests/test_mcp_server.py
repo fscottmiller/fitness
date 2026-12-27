@@ -1,13 +1,10 @@
 """Tests for app/mcp_server.py and the guard on its routes."""
 
-import asyncio
-from collections.abc import MutableMapping
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-
-from app.auth import BearerTokenGuard
+from starlette.websockets import WebSocketDisconnect
 
 MCP_HEADERS = {"Accept": "application/json, text/event-stream"}
 INITIALIZE: dict[str, Any] = {
@@ -78,25 +75,14 @@ def test_mcp_401_with_non_bearer_scheme(client: TestClient, token: str) -> None:
     assert response.status_code == 401
 
 
-def test_mcp_401_closes_unauthenticated_websocket() -> None:
-    """A websocket scope is refused too, with a close frame rather than a 401."""
-    sent: list[MutableMapping[str, Any]] = []
-
-    async def unreachable(*_args: Any) -> None:  # pragma: no cover - never called
-        raise AssertionError("the guard let an unauthenticated websocket through")
-
-    async def send(message: MutableMapping[str, Any]) -> None:
-        sent.append(message)
-
-    async def receive() -> dict[str, Any]:  # pragma: no cover - never called
-        raise AssertionError("the guard read from an unauthenticated websocket")
-
-    guard = BearerTokenGuard(unreachable)
-    scope: dict[str, Any] = {"type": "websocket", "path": "/mcp/", "headers": []}
-    asyncio.run(guard(scope, receive, send))
-
-    # 1008 is the policy-violation close code.
-    assert sent == [{"type": "websocket.close", "code": 1008}]
+@pytest.mark.parametrize("path", ["/mcp", "/mcp/"])
+def test_mcp_refuses_websockets(
+    client: TestClient, auth_client: TestClient, path: str
+) -> None:
+    """No MCP transport speaks websocket, so none is accepted, token or not."""
+    for test_client in (client, auth_client):
+        with pytest.raises(WebSocketDisconnect), test_client.websocket_connect(path):
+            pass
 
 
 @pytest.mark.parametrize("path", ["/mcp", "/mcp/"])
@@ -132,4 +118,13 @@ def test_mcp_accepts_case_insensitive_scheme(client: TestClient, token: str) -> 
         headers={**MCP_HEADERS, "Authorization": f"BEARER {token}"},
     )
 
+    assert response.status_code == 200
+
+
+def test_mcp_parses_authorization_like_api(client: TestClient, token: str) -> None:
+    """RFC 7235 allows several spaces after the scheme; /api and /mcp agree."""
+    headers = {"Authorization": f"Bearer  {token}"}
+
+    assert client.get("/api/ping", headers=headers).status_code == 200
+    response = client.post("/mcp/", json=INITIALIZE, headers={**MCP_HEADERS, **headers})
     assert response.status_code == 200

@@ -1,7 +1,7 @@
 """FastAPI application entry point: `uvicorn app.main:app`."""
 
 from fastapi import APIRouter, Depends, FastAPI
-from starlette.routing import Route, WebSocketRoute
+from starlette.routing import Route
 
 from app.auth import BearerTokenGuard, require_token
 from app.config import get_settings
@@ -37,7 +37,6 @@ def create_app() -> FastAPI:
     guarded_mcp = BearerTokenGuard(mcp_app)
     for path in ("/mcp", "/mcp/"):
         app.router.routes.append(Route(path, guarded_mcp))
-        app.router.routes.append(WebSocketRoute(path, guarded_mcp))
 
     return app
 
