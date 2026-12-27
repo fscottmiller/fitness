@@ -59,9 +59,9 @@ def _bearer_token(authorization: str | None) -> str | None:
 
 
 class BearerTokenGuard:
-    """ASGI middleware applying the same bearer check to a mounted sub-app.
+    """ASGI middleware applying the same bearer check to a sub-app.
 
-    Mounted ASGI apps never see FastAPI's dependency system, so `/mcp` needs the
+    ASGI sub-apps never see FastAPI's dependency system, so `/mcp` needs the
     check at the transport level to be guarded at all.
     """
 

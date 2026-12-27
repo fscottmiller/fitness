@@ -1,6 +1,7 @@
 """FastAPI application entry point: `uvicorn app.main:app`."""
 
 from fastapi import APIRouter, Depends, FastAPI
+from starlette.routing import Route, WebSocketRoute
 
 from app.auth import BearerTokenGuard, require_token
 from app.config import get_settings
@@ -16,9 +17,14 @@ def create_app() -> FastAPI:
 
     mcp_app = create_mcp_app()
 
-    # The MCP session manager runs in the sub-app's lifespan, which a mount does
-    # not start on its own — FastAPI has to own it.
-    app = FastAPI(title="PR Engine", version="0.1.0", lifespan=mcp_app.lifespan)
+    app = FastAPI(
+        title="PR Engine",
+        version="0.1.0",
+        lifespan=mcp_app.lifespan,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
 
     # Open routes.
     app.include_router(health.router)
@@ -28,9 +34,10 @@ def create_app() -> FastAPI:
     api.include_router(health.api_router)
     app.include_router(api)
 
-    # A mounted ASGI app bypasses FastAPI's dependencies, so /mcp is guarded at
-    # the transport level with the same token check.
-    app.mount("/mcp", BearerTokenGuard(mcp_app))
+    guarded_mcp = BearerTokenGuard(mcp_app)
+    for path in ("/mcp", "/mcp/"):
+        app.router.routes.append(Route(path, guarded_mcp))
+        app.router.routes.append(WebSocketRoute(path, guarded_mcp))
 
     return app
 

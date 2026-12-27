@@ -9,6 +9,7 @@ silently degrading (an unset token must never mean "authenticate everyone").
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -29,6 +30,13 @@ class Settings(BaseSettings):
 
     hevy_api_key: str | None = None
     """Hevy API key. Optional: nothing calls Hevy in this milestone."""
+
+    @field_validator("prengine_token")
+    @classmethod
+    def validate_prengine_token(cls, token: str) -> str:
+        if token.strip() in ("", "change-me"):
+            raise ValueError("PRENGINE_TOKEN must be set to a non-placeholder token")
+        return token
 
 
 @lru_cache

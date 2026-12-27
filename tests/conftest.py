@@ -7,17 +7,17 @@ the test-harness issue. What is here is what the skeleton's tests need.
 import os
 from collections.abc import Iterator
 
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
 # Set before app modules are imported: `app.main` builds the app at import time,
 # and that read of Settings is the boot check under test elsewhere in this suite.
 TEST_TOKEN = "test-token"
 os.environ["PRENGINE_TOKEN"] = TEST_TOKEN
 
-import pytest  # noqa: E402
-from fastapi import FastAPI  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-
-from app.config import get_settings  # noqa: E402
-from app.main import create_app  # noqa: E402
+from app.config import get_settings
+from app.main import create_app
 
 
 @pytest.fixture(autouse=True)
