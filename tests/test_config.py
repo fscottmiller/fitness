@@ -18,3 +18,13 @@ def test_boot_fails_when_token_unset(
 
     with pytest.raises(ValidationError):
         create_app()
+
+
+@pytest.mark.parametrize("token", ["change-me", " change-me ", "", " \t"])
+def test_boot_fails_when_token_is_placeholder_or_blank(
+    monkeypatch: pytest.MonkeyPatch, token: str
+) -> None:
+    monkeypatch.setenv("PRENGINE_TOKEN", token)
+
+    with pytest.raises(ValidationError, match="PRENGINE_TOKEN"):
+        create_app()

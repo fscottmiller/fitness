@@ -15,8 +15,8 @@ uv sync
 cp .env.example .env   # then set PRENGINE_TOKEN
 ```
 
-`PRENGINE_TOKEN` is required. Without it the app refuses to start rather than
-serving `/api` unauthenticated.
+`PRENGINE_TOKEN` must be set to a non-blank value other than the example
+placeholder `change-me`; otherwise the app refuses to start.
 
 ## Run
 
@@ -28,6 +28,8 @@ uv run uvicorn app.main:app --reload
 - `GET /api/*` — requires `Authorization: Bearer $PRENGINE_TOKEN`
 - `/mcp` — MCP server (FastMCP 2.x, streamable HTTP), same bearer token. No
   tools are registered yet
+
+The OpenAPI schema and interactive API documentation routes are disabled.
 
 ## Tests
 

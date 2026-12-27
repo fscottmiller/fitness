@@ -1,4 +1,4 @@
-"""Tests for app/mcp_server.py and the guard on its mount."""
+"""Tests for app/mcp_server.py and the guard on its routes."""
 
 import asyncio
 from collections.abc import MutableMapping
@@ -28,9 +28,11 @@ MCP_METHODS = ["GET", "POST", "DELETE"]
 
 
 @pytest.mark.parametrize("method", MCP_METHODS)
-def test_mcp_401_without_token(client: TestClient, method: str) -> None:
-    """A mount bypasses FastAPI dependencies, so this is the guard's own 401."""
-    response = client.request(method, "/mcp/", headers=MCP_HEADERS)
+@pytest.mark.parametrize("path", ["/mcp", "/mcp/"])
+def test_mcp_401_without_token(client: TestClient, method: str, path: str) -> None:
+    response = client.request(
+        method, path, headers=MCP_HEADERS, follow_redirects=False
+    )
 
     assert response.status_code == 401
     assert response.json() == {"detail": "Missing or invalid bearer token"}
@@ -38,12 +40,14 @@ def test_mcp_401_without_token(client: TestClient, method: str) -> None:
 
 
 @pytest.mark.parametrize("method", MCP_METHODS)
-def test_mcp_401_with_wrong_token(client: TestClient, method: str) -> None:
+@pytest.mark.parametrize("path", ["/mcp", "/mcp/"])
+def test_mcp_401_with_wrong_token(client: TestClient, method: str, path: str) -> None:
     """A token that is not the configured one is rejected."""
     response = client.request(
         method,
-        "/mcp/",
+        path,
         headers={**MCP_HEADERS, "Authorization": "Bearer nope"},
+        follow_redirects=False,
     )
 
     assert response.status_code == 401
@@ -74,13 +78,6 @@ def test_mcp_401_with_non_bearer_scheme(client: TestClient) -> None:
     assert response.status_code == 401
 
 
-def test_mcp_401_without_trailing_slash(client: TestClient) -> None:
-    """/mcp is guarded before the mount's redirect to /mcp/ can happen."""
-    response = client.post("/mcp", json=INITIALIZE, headers=MCP_HEADERS)
-
-    assert response.status_code == 401
-
-
 def test_mcp_401_closes_unauthenticated_websocket() -> None:
     """A websocket scope is refused too, with a close frame rather than a 401."""
     sent: list[MutableMapping[str, Any]] = []
@@ -102,14 +99,29 @@ def test_mcp_401_closes_unauthenticated_websocket() -> None:
     assert sent == [{"type": "websocket.close", "code": 1008}]
 
 
-def test_mcp_initializes_with_valid_token(auth_client: TestClient) -> None:
+@pytest.mark.parametrize("path", ["/mcp", "/mcp/"])
+def test_mcp_initializes_with_valid_token(auth_client: TestClient, path: str) -> None:
     """The token gets through and the MCP handshake completes."""
-    response = auth_client.post("/mcp/", json=INITIALIZE, headers=MCP_HEADERS)
+    response = auth_client.post(
+        path, json=INITIALIZE, headers=MCP_HEADERS, follow_redirects=False
+    )
 
     assert response.status_code == 200
     # Streamable HTTP answers with SSE; the payload is the JSON-RPC result.
     assert '"result"' in response.text
     assert "serverInfo" in response.text
+
+
+@pytest.mark.parametrize("method", ["GET", "DELETE"])
+def test_mcp_without_session_reaches_transport(
+    auth_client: TestClient, method: str
+) -> None:
+    response = auth_client.request(
+        method, "/mcp", headers=MCP_HEADERS, follow_redirects=False
+    )
+
+    assert response.status_code == 400
+    assert "session ID" in response.text
 
 
 def test_mcp_accepts_case_insensitive_scheme(client: TestClient, token: str) -> None:
