@@ -1,6 +1,7 @@
 """Tests for app/mcp_server.py and the guard on its mount."""
 
 import asyncio
+from collections.abc import MutableMapping
 from typing import Any
 
 import pytest
@@ -48,6 +49,20 @@ def test_mcp_401_with_wrong_token(client: TestClient, method: str) -> None:
     assert response.status_code == 401
 
 
+def test_mcp_401_with_non_ascii_token(client: TestClient) -> None:
+    """A non-ASCII token is a 401, not a 500 from `secrets.compare_digest`."""
+    response = client.post(
+        "/mcp/",
+        json=INITIALIZE,
+        headers={
+            b"Accept": MCP_HEADERS["Accept"].encode(),
+            b"Authorization": "Bearer café".encode(),
+        },
+    )
+
+    assert response.status_code == 401
+
+
 def test_mcp_401_with_non_bearer_scheme(client: TestClient) -> None:
     """Credentials under another scheme are not mistaken for the token."""
     response = client.post(
@@ -68,12 +83,12 @@ def test_mcp_401_without_trailing_slash(client: TestClient) -> None:
 
 def test_mcp_401_closes_unauthenticated_websocket() -> None:
     """A websocket scope is refused too, with a close frame rather than a 401."""
-    sent: list[dict[str, Any]] = []
+    sent: list[MutableMapping[str, Any]] = []
 
     async def unreachable(*_args: Any) -> None:  # pragma: no cover - never called
         raise AssertionError("the guard let an unauthenticated websocket through")
 
-    async def send(message: dict[str, Any]) -> None:
+    async def send(message: MutableMapping[str, Any]) -> None:
         sent.append(message)
 
     async def receive() -> dict[str, Any]:  # pragma: no cover - never called

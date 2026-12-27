@@ -24,3 +24,10 @@ def test_api_200_with_valid_token(auth_client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_api_401_with_non_ascii_token(client: TestClient) -> None:
+    """A non-ASCII token is a 401, not a 500 from `secrets.compare_digest`."""
+    response = client.get("/api/ping", headers={b"Authorization": "Bearer café".encode()})
+
+    assert response.status_code == 401
