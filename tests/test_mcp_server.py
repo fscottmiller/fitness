@@ -53,7 +53,10 @@ def test_mcp_401_with_non_ascii_token(client: TestClient) -> None:
     response = client.post(
         "/mcp/",
         json=INITIALIZE,
-        headers={**MCP_HEADERS, "Authorization": "Bearer café".encode()},
+        headers={
+            b"Accept": MCP_HEADERS["Accept"].encode(),
+            b"Authorization": "Bearer café".encode(),
+        },
     )
 
     assert response.status_code == 401

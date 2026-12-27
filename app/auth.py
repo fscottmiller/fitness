@@ -27,7 +27,9 @@ def token_is_valid(token: str | None, settings: Settings) -> bool:
     """
     if token is None:
         return False
-    return secrets.compare_digest(token, settings.prengine_token)
+    # Bytes, not str: compare_digest raises TypeError on non-ASCII str, which
+    # would turn a bad token into a 500 instead of a 401.
+    return secrets.compare_digest(token.encode(), settings.prengine_token.encode())
 
 
 def require_token(
