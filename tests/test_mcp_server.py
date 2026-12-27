@@ -48,6 +48,17 @@ def test_mcp_401_with_wrong_token(client: TestClient, method: str) -> None:
     assert response.status_code == 401
 
 
+def test_mcp_401_with_non_ascii_token(client: TestClient) -> None:
+    """A non-ASCII token is a 401, not a 500 from `secrets.compare_digest`."""
+    response = client.post(
+        "/mcp/",
+        json=INITIALIZE,
+        headers={**MCP_HEADERS, "Authorization": "Bearer café".encode()},
+    )
+
+    assert response.status_code == 401
+
+
 def test_mcp_401_with_non_bearer_scheme(client: TestClient) -> None:
     """Credentials under another scheme are not mistaken for the token."""
     response = client.post(
