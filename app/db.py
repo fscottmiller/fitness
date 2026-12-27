@@ -43,7 +43,7 @@ def database_url(database_path: Path) -> str:
 
 def create_db_engine(url: str) -> Engine:
     """Build an engine for `url` with the pragmas wired up."""
-    engine = create_engine(url, future=True)
+    engine = create_engine(url)
     event.listen(engine, "connect", _apply_pragmas)
     return engine
 

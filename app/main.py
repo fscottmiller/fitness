@@ -18,8 +18,6 @@ def create_app() -> FastAPI:
     mcp_app = create_mcp_app()
 
     app = FastAPI(
-        title="PR Engine",
-        version="0.1.0",
         lifespan=mcp_app.lifespan,
         docs_url=None,
         redoc_url=None,
