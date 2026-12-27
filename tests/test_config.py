@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
+from app.config import get_settings
 from app.main import create_app
 
 
@@ -20,11 +21,24 @@ def test_boot_fails_when_token_unset(
         create_app()
 
 
-@pytest.mark.parametrize("token", ["change-me", " change-me ", "", " \t"])
-def test_boot_fails_when_token_is_placeholder_or_blank(
+@pytest.mark.parametrize(
+    "token",
+    ["change-me", " change-me ", "", " \t", "x" * 31, f" {'x' * 31}\t", " " * 40],
+)
+def test_boot_fails_when_token_is_short_or_blank(
     monkeypatch: pytest.MonkeyPatch, token: str
 ) -> None:
+    """Placeholder, blank, and under-32-character tokens all refuse to boot."""
     monkeypatch.setenv("PRENGINE_TOKEN", token)
 
-    with pytest.raises(ValidationError, match="PRENGINE_TOKEN"):
+    with pytest.raises(ValidationError, match="PRENGINE_TOKEN must be at least 32"):
         create_app()
+
+
+def test_boot_accepts_32_character_token(monkeypatch: pytest.MonkeyPatch) -> None:
+    token = "x" * 32
+    monkeypatch.setenv("PRENGINE_TOKEN", token)
+
+    create_app()
+
+    assert get_settings().prengine_token == token
