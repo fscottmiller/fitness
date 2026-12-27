@@ -1,4 +1,4 @@
-"""Exercise SQLite backup and restore verification through the script's CLI."""
+"""Exercise SQLite backup and verification through the script's CLI."""
 
 import sqlite3
 import subprocess
@@ -80,7 +80,7 @@ def test_failed_integrity_check_does_not_publish_backup(tmp_path: Path) -> None:
     result = run_backup(source, tmp_path / "backup.db")
 
     assert result.returncode == 1
-    assert "restored copy failed integrity_check" in result.stderr
+    assert "backup failed integrity_check" in result.stderr
     assert list(tmp_path.iterdir()) == [source]
 
 
