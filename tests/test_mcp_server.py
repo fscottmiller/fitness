@@ -1,6 +1,7 @@
 """Tests for app/mcp_server.py and the guard on its mount."""
 
 import asyncio
+from collections.abc import MutableMapping
 from typing import Any
 
 import pytest
@@ -82,12 +83,12 @@ def test_mcp_401_without_trailing_slash(client: TestClient) -> None:
 
 def test_mcp_401_closes_unauthenticated_websocket() -> None:
     """A websocket scope is refused too, with a close frame rather than a 401."""
-    sent: list[dict[str, Any]] = []
+    sent: list[MutableMapping[str, Any]] = []
 
     async def unreachable(*_args: Any) -> None:  # pragma: no cover - never called
         raise AssertionError("the guard let an unauthenticated websocket through")
 
-    async def send(message: dict[str, Any]) -> None:
+    async def send(message: MutableMapping[str, Any]) -> None:
         sent.append(message)
 
     async def receive() -> dict[str, Any]:  # pragma: no cover - never called
