@@ -29,5 +29,5 @@ jobs:
       - run: uv run pytest
       - name: Audit installed Python dependencies
         run: >-
-          uvx pip-audit --skip-editable
+          uvx pip-audit==2.10.1 --skip-editable
           --path "$(uv run --no-sync python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"

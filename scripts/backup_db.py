@@ -1,8 +1,7 @@
-"""Create a SQLite backup and verify a restored copy before publishing it."""
+"""Create and verify a SQLite backup before publishing it."""
 
 import argparse
 import os
-import shutil
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -23,14 +22,10 @@ def backup_and_verify(source: Path, destination: Path) -> None:
         ):
             db.backup(snapshot)
 
-        restored = Path(directory) / "restored.db"
-        shutil.copyfile(backup, restored)
-        with closing(open_read_only(restored)) as db:
+        with closing(open_read_only(backup)) as db:
             result = db.execute("PRAGMA integrity_check").fetchall()
             if result != [("ok",)]:
-                raise sqlite3.DatabaseError(
-                    f"restored copy failed integrity_check: {result}"
-                )
+                raise sqlite3.DatabaseError(f"backup failed integrity_check: {result}")
 
         with backup.open("r+b") as file:
             os.fsync(file.fileno())
