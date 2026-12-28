@@ -1,11 +1,12 @@
 """Application settings.
 
-`Settings` is the single place environment configuration enters the app. No other
-module calls `os.getenv` — if a value is needed somewhere, it is added here first.
+`Settings` holds application settings; the APM agent opts in separately, from
+the process environment only.
 Required values have no default, so a missing one raises at boot rather than
 silently degrading (an unset token must never mean "authenticate everyone").
 """
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -49,3 +50,16 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     """Return the process-wide settings, constructing them on first use."""
     return Settings()
+
+
+def initialize_apm() -> None:
+    """Load the agent only when the process has a New Relic license key."""
+    if not os.environ.get("NEW_RELIC_LICENSE_KEY", "").strip():
+        return
+
+    from newrelic import agent  # type: ignore[import-untyped]
+
+    agent.global_settings().app_name = (
+        os.environ.get("NEW_RELIC_APP_NAME", "").strip() or "fitness"
+    )
+    agent.initialize(str(Path(__file__).with_name("newrelic.ini")), ignore_errors=False)

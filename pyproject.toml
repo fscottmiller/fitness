@@ -14,6 +14,7 @@ dependencies = [
     "fastmcp>=3.4,<4",
     "python-ulid>=3.0,<4",
     "httpx>=0.28,<0.29",
+    "newrelic==14.5.0",
 ]
 
 [dependency-groups]

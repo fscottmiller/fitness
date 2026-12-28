@@ -32,6 +32,21 @@ uv run uvicorn app.main:app --reload
 
 The OpenAPI schema and interactive API documentation routes are disabled.
 
+### New Relic APM (optional)
+
+Set `NEW_RELIC_LICENSE_KEY` in the server's process environment to enable APM
+for the API and its mounted MCP server. Optionally set `NEW_RELIC_APP_NAME` to
+override the default name, `fitness`. Use the same Uvicorn command above. Keep
+the license key in your deployment's secret store, not in the repository.
+An unset or blank key leaves APM off without importing the agent.
+
+APM disables log forwarding and Infinite Tracing. Distributed tracing uses
+local harvest caps of 200 transaction events, 200 span events, and 100 custom
+events. SQL is obfuscated, and request headers (including Authorization and
+cookies), query parameters, and request bodies are not sent. The caps reduce
+ingest per process; they are not an account-wide byte limit. Monitor total
+New Relic ingest across deployments to stay below the shared free-tier limit.
+
 ## Database backups
 
 ```bash
