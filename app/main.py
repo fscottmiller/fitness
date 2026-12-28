@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, FastAPI
 from starlette.routing import Route
 
 from app.auth import BearerTokenGuard, require_token
-from app.config import get_settings
+from app.config import get_settings, initialize_apm
 from app.mcp_server import create_mcp_app
 from app.routers import health
 
@@ -39,4 +39,5 @@ def create_app() -> FastAPI:
     return app
 
 
+initialize_apm()
 app = create_app()
